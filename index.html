@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAECE7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Disponibilità">
+<meta name="robots" content="noindex">
+<title>Disponibilità</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" id="manifest">
+<style>
+  :root{--rosa:#FAECE7;--rosa2:#F5C4B3;--corallo:#D85A30;--rosso:#E24B4A;--scuro:#4A1B0C;--testo:#222;--grigio:#6b6b6b;--bordo:#e4e4e4}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f1ef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--testo);-webkit-tap-highlight-color:transparent}
+  .pag{max-width:520px;margin:0 auto;min-height:100vh;background:#fff}
+  header{background:var(--rosa);padding:18px 18px 14px;padding-top:calc(18px + env(safe-area-inset-top))}
+  .top{display:flex;align-items:center;gap:12px}
+  .logo{width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--rosso);display:flex;align-items:center;justify-content:center;flex:none}
+  .logo img{width:34px;height:34px}
+  .org{margin:0;font-size:12px;color:#993C1D}
+  .ciao{margin:0;font-size:20px;font-weight:600;color:var(--scuro)}
+  .sotto{margin:10px 0 0;font-size:14px;color:#712B13}
+  .barra{height:8px;border-radius:4px;background:var(--rosa2);overflow:hidden;margin-top:8px}
+  .barra i{display:block;height:100%;width:0;background:var(--corallo);transition:width .3s}
+  .nota{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--grigio);margin:12px 16px}
+  .nota svg{flex:none}
+  .avviso{margin:12px 12px 4px;padding:12px 14px;border-radius:14px;background:#FAEEDA;color:#633806;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+  .avviso b{display:block;margin-bottom:2px}
+  .avviso svg{flex:none;margin-top:1px}
+  .card{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;border:1px solid var(--bordo);border-radius:18px;padding:10px;margin:0 12px 10px}
+  .data{border-radius:13px;text-align:center;padding:7px 0;line-height:1.15;align-self:start}
+  .data b{display:block;font-size:24px;font-weight:600}
+  .data small{font-size:12px}
+  .v-X{background:#EAF3DE;color:#27500A}.v-Q{background:#FAEEDA;color:#633806}.v-N{background:#efefef;color:#555}.v-{background:var(--rosa);color:#712B13}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+  .seg button{height:40px;font-size:15px;border-radius:20px;border:1px solid #cfcfcf;background:#fff;color:#333;font-family:inherit;cursor:pointer;padding:0}
+  .seg button:active{transform:scale(.97)}
+  .seg button[disabled]{cursor:default;opacity:.55}
+  .seg button.on-X{background:#639922;border-color:#639922;color:#fff}
+  .seg button.on-Q{background:#EF9F27;border-color:#EF9F27;color:#412402}
+  .seg button.on-N{background:#878787;border-color:#878787;color:#fff}
+  .lab{font-size:12px;color:var(--grigio);margin:5px 0 3px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .ch{font-size:13px;padding:3px 10px;border-radius:13px}
+  .m{background:#E6F1FB;color:#0C447C}.c{background:#EEEDFE;color:#3C3489}
+  .q{font-style:italic}
+  .io{outline:2px solid #185FA5;outline-offset:-1px}
+  .c.io{outline-color:#534AB7}
+  .manca{font-size:13px;color:#A32D2D;font-weight:600;display:flex;align-items:center;gap:4px}
+  .piede{text-align:center;font-size:12px;color:#8a8a8a;margin:4px 16px 24px;padding-bottom:env(safe-area-inset-bottom)}
+  .centro{padding:60px 28px;text-align:center;color:#555}
+  .centro h2{color:var(--scuro);font-size:20px;margin:14px 0 6px}
+  .home{margin:12px 12px 4px;padding:12px 14px;border-radius:14px;background:#E6F1FB;color:#0C447C;font-size:14px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+  .home img{width:44px;height:44px;border-radius:10px;border:1px solid #cfe0f3;background:#fff}
+  .home b{display:block;margin-bottom:2px}
+  .home .az{display:flex;gap:8px;margin-top:8px}
+  .home button{height:34px;border-radius:17px;border:1px solid #185FA5;background:#185FA5;color:#fff;font-size:14px;padding:0 16px;font-family:inherit}
+  .home button.no{background:transparent;color:#185FA5}
+  .home svg{vertical-align:-3px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#333;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+  .toast.vis{opacity:.92}
+  .toast.err{background:#A32D2D}
+</style>
+</head>
+<body>
+<div class="pag" id="app">
+  <div class="centro"><p>Caricamento…</p></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var GIORNI = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  var GG = ['dom','lun','mar','mer','gio','ven','sab'];
+  var MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  var MM = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+  var ICONA_NUVOLA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 19A4.6 4.6 0 0 1 6 9.9a6 6 0 0 1 11.6 1.5A4 4 0 0 1 17 19z"/><path d="m9.5 14.5 2 2 3.5-3.5"/></svg>';
+  var ICONA_ALLARME = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>';
+  var ICONA_LUCCHETTO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+  // ---------- link personale: #v=<token>&d=<id distribuzione Google> ----------
+  function leggiLink() {
+    var p = new URLSearchParams(location.hash.replace(/^#/, '') || location.search.replace(/^\?/, ''));
+    var v = p.get('v'), d = p.get('d');
+    try {
+      if (v && d) localStorage.setItem('turni_link', JSON.stringify({ v: v, d: d }));
+      else { var s = JSON.parse(localStorage.getItem('turni_link') || 'null'); if (s) { v = s.v; d = s.d; } }
+    } catch (e) {}
+    return v && d ? { v: v, api: /^https?:/.test(d) ? d : 'https://script.google.com/macros/s/' + d + '/exec' } : null;
+  }
+  var LINK = leggiLink();
+  var stato = null, inAttesa = {}, caricando = false;
+  var app = document.getElementById('app');
+
+  function el(tag, cls, testo) { var e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; }
+  function nomeBello(n) {
+    return String(n).toLowerCase().replace(/(^|[\s'\-.])([a-zà-ÿ])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  function dataDa(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  var toastT;
+  function toast(msg, err) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast vis' + (err ? ' err' : '');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.className = 'toast'; }, err ? 4000 : 1600);
+  }
+  function messaggio(titolo, testo, icona) {
+    app.innerHTML = '';
+    var d = el('div', 'centro');
+    var i = el('div'); i.innerHTML = icona || ''; d.appendChild(i);
+    d.appendChild(el('h2', null, titolo)); d.appendChild(el('p', null, testo));
+    app.appendChild(d);
+  }
+
+  // ---------- comunicazione con l'archivio Google ----------
+  function chiedi(metodo, dati) {
+    var opz = metodo === 'GET' ? { cache: 'no-store' } : { method: 'POST', body: JSON.stringify(dati) };
+    var u = metodo === 'GET' ? LINK.api + '?azione=stato&v=' + encodeURIComponent(LINK.v) + '&_=' + Date.now() : LINK.api;
+    return fetch(u, opz).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) { var e = new Error(j.errore || 'Errore'); e.codice = j.errore; throw e; }
+      return j;
+    });
+  }
+
+  function carica(silenzioso) {
+    if (caricando) return;
+    caricando = true;
+    chiedi('GET').then(function (s) {
+      stato = s;
+      for (var g in inAttesa) { (stato.risposte[s.io.id] = stato.risposte[s.io.id] || {})[g] = inAttesa[g]; }
+      disegna();
+    }).catch(function (e) {
+      if (e.codice === 'LINK_NON_VALIDO') {
+        try { localStorage.removeItem('turni_link'); } catch (x) {}
+        messaggio('Link non più valido', 'Chiedi allo sportello il tuo nuovo link personale.', ICONA_LUCCHETTO);
+      } else if (!stato) {
+        messaggio('Connessione non riuscita', 'Controlla la connessione a internet e riapri la pagina.', ICONA_ALLARME);
+      } else if (!silenzioso) toast('Aggiornamento non riuscito', true);
+    }).then(function () { caricando = false; });
+  }
+
+  function scegli(giorno, valore) {
+    if (!stato || !stato.aperta) return;
+    var mie = stato.risposte[stato.io.id] = stato.risposte[stato.io.id] || {};
+    var prima = mie[giorno] || '';
+    if (prima === valore) return;
+    mie[giorno] = valore; inAttesa[giorno] = valore;
+    disegna();
+    chiedi('POST', { azione: 'rispondi', v: LINK.v, giorno: giorno, valore: valore }).then(function (s) {
+      if (inAttesa[giorno] === valore) delete inAttesa[giorno];
+      stato = s;
+      for (var g in inAttesa) { (stato.risposte[s.io.id] = stato.risposte[s.io.id] || {})[g] = inAttesa[g]; }
+      disegna();
+      toast('Salvato');
+    }).catch(function (e) {
+      delete inAttesa[giorno];
+      mie[giorno] = prima;
+      if (e.codice === 'RACCOLTA_CHIUSA') { toast('La raccolta è stata chiusa', true); carica(true); }
+      else if (e.codice === 'LINK_NON_VALIDO') carica();
+      else { toast('Non salvato: controlla la connessione', true); disegna(); }
+    });
+  }
+
+  // ---------- icona "Disponibilità" sulla schermata Home ----------
+  var UA = navigator.userAgent || '';
+  var IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var ANDROID = /Android/.test(UA);
+  var IN_APP = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(UA) || (IOS && !/Safari\//.test(UA));
+  var INSTALLATA = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var promptInstall = null;
+  function homeNascosta() { try { return localStorage.getItem('turni_home') === 'no'; } catch (e) { return false; } }
+  function nascondiHome() { try { localStorage.setItem('turni_home', 'no'); } catch (e) {} if (stato) disegna(); }
+
+  if (ANDROID && LINK) {
+    // manifest con il link personale: l'app installata apre sempre la pagina di questo volontario
+    var base = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
+    var man = {
+      name: 'Disponibilità · Sportello Medico', short_name: 'Disponibilità',
+      start_url: location.href.replace(/[?#].*$/, '') + location.hash, scope: base,
+      display: 'standalone', background_color: '#ffffff', theme_color: '#FAECE7',
+      icons: [{ src: base + 'icona-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: base + 'apple-touch-icon.png', sizes: '180x180', type: 'image/png' }]
+    };
+    document.getElementById('manifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(man));
+    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); promptInstall = e; if (stato) disegna(); });
+  window.addEventListener('appinstalled', function () { INSTALLATA = true; nascondiHome(); toast('Icona aggiunta alla schermata Home'); });
+
+  function riquadroHome() {
+    if (INSTALLATA || homeNascosta()) return null;
+    var r = el('div', 'home');
+    var im = el('img'); im.src = 'apple-touch-icon.png'; im.alt = ''; r.appendChild(im);
+    var t = el('div');
+    t.appendChild(el('b', null, 'Aggiungi l\u2019icona \u201cDisponibilità\u201d'));
+    var spiega = el('div');
+    var az = el('div', 'az');
+    if (IN_APP) {
+      spiega.textContent = IOS ? 'Per aggiungere l\u2019icona apri questo link in Safari (tocca \u2026 o l\u2019icona della bussola).'
+                               : 'Per aggiungere l\u2019icona apri questo link in Chrome (menu \u22ee \u2192 Apri in Chrome).';
+    } else if (IOS) {
+      spiega.innerHTML = 'Tocca <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Condividi"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <b style="display:inline">Condividi</b> in basso, poi <b style="display:inline">Aggiungi alla schermata Home</b>.';
+    } else if (promptInstall) {
+      spiega.textContent = 'Così la ritrovi sulla schermata Home con il cerotto dello sportello.';
+      var si = el('button', null, 'Aggiungi'); si.type = 'button';
+      si.addEventListener('click', function () {
+        var p = promptInstall; promptInstall = null;
+        p.prompt();
+        p.userChoice.then(function (c) { if (c.outcome === 'accepted') nascondiHome(); else if (stato) disegna(); });
+      });
+      az.appendChild(si);
+    } else {
+      spiega.textContent = ANDROID ? 'Apri il menu \u22ee di Chrome e scegli \u201cAggiungi a schermata Home\u201d.'
+                                   : 'Dal menu del browser scegli \u201cAggiungi a schermata Home\u201d.';
+    }
+    t.appendChild(spiega);
+    var no = el('button', 'no', 'Non ora'); no.type = 'button'; no.addEventListener('click', nascondiHome);
+    az.appendChild(no);
+    t.appendChild(az);
+    r.appendChild(t);
+    return r;
+  }
+
+  // ---------- disegno ----------
+  function disegna() {
+    var s = stato;
+    if (!s.giorni.length || !s.anno) {
+      messaggio('Ciao ' + nomeBello(s.io.nome) + '!', 'La raccolta delle disponibilità non è ancora aperta. Riprova più tardi.', '<img src="logo.png" width="56" height="56" alt="">');
+      return;
+    }
+    var mie = s.risposte[s.io.id] || {};
+    var fatti = s.giorni.filter(function (g) { return mie[g]; }).length;
+    app.innerHTML = '';
+
+    var h = el('header');
+    var top = el('div', 'top');
+    var logo = el('div', 'logo'); var img = el('img'); img.src = 'logo.png'; img.alt = ''; logo.appendChild(img);
+    var tx = el('div');
+    tx.appendChild(el('p', 'org', 'Sportello Medico Popolare · Molfetta'));
+    tx.appendChild(el('p', 'ciao', 'Ciao ' + nomeBello(s.io.nome) + '!'));
+    top.appendChild(logo); top.appendChild(tx); h.appendChild(top);
+    var mese = MESI[s.mese - 1]; mese = mese.charAt(0).toUpperCase() + mese.slice(1);
+    h.appendChild(el('p', 'sotto', mese + ' ' + s.anno + ' · ' + s.io.ruolo.toLowerCase() + ' · hai compilato ' + fatti + (fatti === 1 ? ' giorno' : ' giorni') + ' su ' + s.giorni.length));
+    var b = el('div', 'barra'); var bi = el('i'); bi.style.width = Math.round(100 * fatti / s.giorni.length) + '%'; b.appendChild(bi); h.appendChild(b);
+    app.appendChild(h);
+    var rh = riquadroHome(); if (rh) app.appendChild(rh);
+
+    if (!s.aperta) {
+      var a = el('div', 'avviso'); a.innerHTML = ICONA_LUCCHETTO;
+      var at = el('div'); at.appendChild(el('b', null, 'Raccolta chiusa'));
+      at.appendChild(document.createTextNode('Le disponibilità di questo mese non si possono più modificare. Riceverai il calendario dei turni dallo sportello.'));
+      a.appendChild(at); app.appendChild(a);
+    } else {
+      var n = el('p', 'nota'); n.innerHTML = ICONA_NUVOLA; n.appendChild(document.createTextNode(' Ogni scelta si salva da sola')); app.appendChild(n);
+    }
+
+    var perRuolo = { MEDICO: [], CIVICO: [] };
+    s.volontari.forEach(function (v) { (perRuolo[v.ruolo] || (perRuolo[v.ruolo] = [])).push(v); });
+
+    s.giorni.forEach(function (g) {
+      var d = dataDa(g), mio = mie[g] || '';
+      var card = el('div', 'card');
+      var dt = el('div', 'data v-' + (mio === '?' ? 'Q' : mio));
+      dt.setAttribute('aria-label', GIORNI[d.getDay()] + ' ' + d.getDate() + ' ' + MESI[d.getMonth()]);
+      dt.appendChild(el('small', null, GG[d.getDay()])); dt.appendChild(el('b', null, String(d.getDate()))); dt.appendChild(el('small', null, MM[d.getMonth()]));
+      card.appendChild(dt);
+      var corpo = el('div');
+      var seg = el('div', 'seg');
+      [['X', 'Sì'], ['?', 'Se serve'], ['N', 'No']].forEach(function (o) {
+        var bt = el('button', mio === o[0] ? 'on-' + (o[0] === '?' ? 'Q' : o[0]) : '', o[1]);
+        bt.type = 'button';
+        bt.setAttribute('aria-pressed', mio === o[0] ? 'true' : 'false');
+        bt.setAttribute('aria-label', o[1] + ', ' + GIORNI[d.getDay()] + ' ' + d.getDate());
+        if (!s.aperta) bt.disabled = true;
+        bt.addEventListener('click', function () { scegli(g, o[0]); });
+        seg.appendChild(bt);
+      });
+      corpo.appendChild(seg);
+      [['MEDICO', 'Medici', 'm', 'Manca un medico'], ['CIVICO', 'Civici', 'c', 'Manca un civico']].forEach(function (r) {
+        corpo.appendChild(el('div', 'lab', r[1]));
+        var chips = el('div', 'chips'), quanti = 0;
+        (perRuolo[r[0]] || []).forEach(function (v) {
+          var val = (s.risposte[v.id] || {})[g];
+          if (val !== 'X' && val !== '?') return;
+          quanti++;
+          var nome = nomeBello(v.nome);
+          var c = el('span', 'ch ' + r[2] + (val === '?' ? ' q' : '') + (v.id === s.io.id ? ' io' : ''), val === '?' ? '(' + nome + ')' : nome);
+          chips.appendChild(c);
+        });
+        if (quanti) corpo.appendChild(chips);
+        else { var m = el('div', 'manca'); m.innerHTML = ICONA_ALLARME; m.appendChild(document.createTextNode(' ' + r[3])); corpo.appendChild(m); }
+      });
+      card.appendChild(corpo);
+      app.appendChild(card);
+    });
+    app.appendChild(el('p', 'piede', 'Nomi tra parentesi = disponibili solo se serve. La pagina si aggiorna da sola.'));
+  }
+
+  // ---------- avvio e aggiornamento automatico ----------
+  if (!LINK) {
+    messaggio('Link non valido', 'Apri la pagina dal link personale che hai ricevuto dallo sportello.', ICONA_LUCCHETTO);
+    return;
+  }
+  carica();
+  setInterval(function () { if (!document.hidden) carica(true); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) carica(true); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) carica(true); });
+})();
+</script>
+</body>
+</html>
