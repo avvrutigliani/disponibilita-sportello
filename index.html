@@ -172,8 +172,12 @@
   var IN_APP = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(UA) || (IOS && !/Safari\//.test(UA));
   var INSTALLATA = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var promptInstall = null;
-  function homeNascosta() { try { return localStorage.getItem('turni_home') === 'no'; } catch (e) { return false; } }
-  function nascondiHome() { try { localStorage.setItem('turni_home', 'no'); } catch (e) {} if (stato) disegna(); }
+  // «Non ora» vale solo finché la pagina resta aperta: riaprendo il link il riquadro ricompare
+  // (chi ha l'icona apre dall'icona, in modalità app, e il riquadro non compare)
+  var homeChiusa = false;
+  try { localStorage.removeItem('turni_home'); } catch (e) {}
+  function homeNascosta() { return homeChiusa; }
+  function nascondiHome() { homeChiusa = true; if (stato) disegna(); }
 
   if (ANDROID && LINK) {
     // manifest con il link personale: l'app installata apre sempre la pagina di questo volontario
@@ -189,6 +193,20 @@
     if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); promptInstall = e; if (stato) disegna(); });
+
+  // Android: al primo tocco sulla pagina si apre da solo «Aggiungi alla schermata Home»
+  // (i telefoni non permettono di aprirlo senza un tocco dell'utente)
+  var propostaFatta = false;
+  function proponiIcona() {
+    if (propostaFatta || INSTALLATA || homeChiusa || !promptInstall) return;
+    propostaFatta = true;
+    var p = promptInstall; promptInstall = null;
+    try {
+      p.prompt();
+      p.userChoice.then(function (c) { if (c.outcome === 'accepted') nascondiHome(); else if (stato) disegna(); });
+    } catch (e) {}
+  }
+  document.addEventListener('click', proponiIcona, true);
   window.addEventListener('appinstalled', function () { INSTALLATA = true; nascondiHome(); toast('Icona aggiunta alla schermata Home'); });
 
   function riquadroHome() {
@@ -196,7 +214,7 @@
     var r = el('div', 'home');
     var im = el('img'); im.src = 'apple-touch-icon.png'; im.alt = ''; r.appendChild(im);
     var t = el('div');
-    t.appendChild(el('b', null, 'Aggiungi l\u2019icona \u201cDisponibilità\u201d'));
+    t.appendChild(el('b', null, 'Aggiungi l\u2019icona sul telefono'));
     var spiega = el('div');
     var az = el('div', 'az');
     if (IN_APP) {
