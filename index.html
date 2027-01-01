@@ -36,7 +36,7 @@
   .data b{display:block;font-size:24px;font-weight:600}
   .data small{font-size:12px}
   .v-X{background:#EAF3DE;color:#27500A}.v-Q{background:#FAEEDA;color:#633806}.v-N{background:#efefef;color:#555}.v-{background:var(--rosa);color:#712B13}
-  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+  .seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px;margin:6px 0 8px}
   .seg button{height:40px;font-size:15px;border-radius:20px;border:1px solid #cfcfcf;background:#fff;color:#333;font-family:inherit;cursor:pointer;padding:0}
   .seg button:active{transform:scale(.97)}
   .seg button[disabled]{cursor:default;opacity:.55}
@@ -233,7 +233,7 @@
       return;
     }
     var mie = s.risposte[s.io.id] || {};
-    var fatti = s.giorni.filter(function (g) { return mie[g]; }).length;
+    var fatti = s.giorni.filter(function (g) { return mie[g] === 'X' || mie[g] === '?'; }).length;
     app.innerHTML = '';
 
     var h = el('header');
@@ -244,7 +244,7 @@
     tx.appendChild(el('p', 'ciao', 'Ciao ' + nomeBello(s.io.nome) + '!'));
     top.appendChild(logo); top.appendChild(tx); h.appendChild(top);
     var mese = MESI[s.mese - 1]; mese = mese.charAt(0).toUpperCase() + mese.slice(1);
-    h.appendChild(el('p', 'sotto', mese + ' ' + s.anno + ' · ' + s.io.ruolo.toLowerCase() + ' · hai compilato ' + fatti + (fatti === 1 ? ' giorno' : ' giorni') + ' su ' + s.giorni.length));
+    h.appendChild(el('p', 'sotto', mese + ' ' + s.anno + ' · ' + s.io.ruolo.toLowerCase() + ' · disponibile ' + fatti + (fatti === 1 ? ' giorno' : ' giorni') + ' su ' + s.giorni.length));
     var b = el('div', 'barra'); var bi = el('i'); bi.style.width = Math.round(100 * fatti / s.giorni.length) + '%'; b.appendChild(bi); h.appendChild(b);
     app.appendChild(h);
     var rh = riquadroHome(); if (rh) app.appendChild(rh);
@@ -262,7 +262,7 @@
     s.volontari.forEach(function (v) { (perRuolo[v.ruolo] || (perRuolo[v.ruolo] = [])).push(v); });
 
     s.giorni.forEach(function (g) {
-      var d = dataDa(g), mio = mie[g] || '';
+      var d = dataDa(g), mio = (mie[g] === 'X' || mie[g] === '?') ? mie[g] : '';
       var card = el('div', 'card');
       var dt = el('div', 'data v-' + (mio === '?' ? 'Q' : mio));
       dt.setAttribute('aria-label', GIORNI[d.getDay()] + ' ' + d.getDate() + ' ' + MESI[d.getMonth()]);
@@ -270,13 +270,13 @@
       card.appendChild(dt);
       var corpo = el('div');
       var seg = el('div', 'seg');
-      [['X', 'Sì'], ['?', 'Se serve'], ['N', 'No']].forEach(function (o) {
+      [['X', 'Sì'], ['?', 'Solo se necessario']].forEach(function (o) {
         var bt = el('button', mio === o[0] ? 'on-' + (o[0] === '?' ? 'Q' : o[0]) : '', o[1]);
         bt.type = 'button';
         bt.setAttribute('aria-pressed', mio === o[0] ? 'true' : 'false');
         bt.setAttribute('aria-label', o[1] + ', ' + GIORNI[d.getDay()] + ' ' + d.getDate());
         if (!s.aperta) bt.disabled = true;
-        bt.addEventListener('click', function () { scegli(g, o[0]); });
+        bt.addEventListener('click', function () { scegli(g, mio === o[0] ? '' : o[0]); });
         seg.appendChild(bt);
       });
       corpo.appendChild(seg);
@@ -297,7 +297,7 @@
       card.appendChild(corpo);
       app.appendChild(card);
     });
-    app.appendChild(el('p', 'piede', 'Nomi tra parentesi = disponibili solo se serve. La pagina si aggiorna da sola.'));
+    app.appendChild(el('p', 'piede', 'Nomi tra parentesi = disponibili solo se necessario. Tocca di nuovo una scelta per annullarla.'));
   }
 
   // ---------- avvio e aggiornamento automatico ----------
