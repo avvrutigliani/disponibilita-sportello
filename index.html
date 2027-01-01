@@ -28,6 +28,7 @@
   .barra i{display:block;height:100%;width:0;background:var(--corallo);transition:width .3s}
   .nota{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--grigio);margin:12px 16px}
   .nota svg{flex:none}
+  .st-aperte{color:#3B6D11;font-weight:700}.st-chiuse{color:#A32D2D;font-weight:700}
   .avviso{margin:12px 12px 4px;padding:12px 14px;border-radius:14px;background:#FAEEDA;color:#633806;font-size:14px;display:flex;gap:10px;align-items:flex-start}
   .avviso b{display:block;margin-bottom:2px}
   .avviso svg{flex:none;margin-top:1px}
@@ -43,7 +44,8 @@
   .seg button.on-X{background:#639922;border-color:#639922;color:#fff}
   .seg button.on-Q{background:#EF9F27;border-color:#EF9F27;color:#412402}
   .seg button.on-N{background:#878787;border-color:#878787;color:#fff}
-  .lab{font-size:12px;color:var(--grigio);margin:5px 0 3px}
+  .lab{font-size:12px;color:var(--grigio);margin:5px 0 3px;font-weight:700;letter-spacing:.03em}
+  .ruolo{font-weight:700}
   .chips{display:flex;flex-wrap:wrap;gap:5px}
   .ch{font-size:13px;padding:3px 10px;border-radius:13px}
   .m{background:#E6F1FB;color:#0C447C}.c{background:#EEEDFE;color:#3C3489}
@@ -259,18 +261,25 @@
     tx.appendChild(el('p', 'ciao', 'Ciao ' + nomeBello(s.io.nome) + '!'));
     top.appendChild(logo); top.appendChild(tx); h.appendChild(top);
     var mese = MESI[s.mese - 1]; mese = mese.charAt(0).toUpperCase() + mese.slice(1);
-    h.appendChild(el('p', 'sotto', mese + ' ' + s.anno + ' · ' + s.io.ruolo.toLowerCase() + ' · disponibile ' + fatti + (fatti === 1 ? ' giorno' : ' giorni') + ' su ' + s.giorni.length));
+    var sotto = el('p', 'sotto');
+    sotto.appendChild(document.createTextNode(mese + ' ' + s.anno + ' · '));
+    sotto.appendChild(el('b', 'ruolo', s.io.ruolo.toUpperCase()));
+    sotto.appendChild(document.createTextNode(' · disponibile ' + fatti + (fatti === 1 ? ' giorno' : ' giorni') + ' su ' + s.giorni.length));
+    h.appendChild(sotto);
     var b = el('div', 'barra'); var bi = el('i'); bi.style.width = Math.round(100 * fatti / s.giorni.length) + '%'; b.appendChild(bi); h.appendChild(b);
     app.appendChild(h);
     var rh = riquadroHome(); if (rh) app.appendChild(rh);
 
+    var riga = el('p', 'nota');
+    riga.appendChild(document.createTextNode('Disponibilità: '));
+    riga.appendChild(el('b', s.aperta ? 'st-aperte' : 'st-chiuse', s.aperta ? 'APERTE' : 'CHIUSE'));
+    riga.appendChild(document.createTextNode(' \u2013 Enzo Rutigliani \u00a9'));
+    app.appendChild(riga);
+
     if (!s.aperta) {
       var a = el('div', 'avviso'); a.innerHTML = ICONA_LUCCHETTO;
-      var at = el('div'); at.appendChild(el('b', null, 'Raccolta chiusa'));
-      at.appendChild(document.createTextNode('Le disponibilità di questo mese non si possono più modificare. Riceverai il calendario dei turni dallo sportello.'));
+      var at = el('div', null, 'Le disponibilità di questo mese non si possono più modificare. I turni sono già definiti e pubblicati.');
       a.appendChild(at); app.appendChild(a);
-    } else {
-      var n = el('p', 'nota'); n.innerHTML = ICONA_NUVOLA; n.appendChild(document.createTextNode(' Ogni scelta si salva da sola')); app.appendChild(n);
     }
 
     var perRuolo = { MEDICO: [], CIVICO: [] };
@@ -295,7 +304,7 @@
         seg.appendChild(bt);
       });
       corpo.appendChild(seg);
-      [['MEDICO', 'Medici', 'm', 'Manca un medico'], ['CIVICO', 'Civici', 'c', 'Manca un civico']].forEach(function (r) {
+      [['MEDICO', 'MEDICI', 'm', 'Manca un medico'], ['CIVICO', 'CIVICI', 'c', 'Manca un civico']].forEach(function (r) {
         corpo.appendChild(el('div', 'lab', r[1]));
         var chips = el('div', 'chips'), quanti = 0;
         (perRuolo[r[0]] || []).forEach(function (v) {
