@@ -192,8 +192,9 @@
               { src: base + 'apple-touch-icon.png', sizes: '180x180', type: 'image/png' }]
     };
     document.getElementById('manifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(man));
-    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   }
+  // su tutti i telefoni: la pagina arriva sempre aggiornata (vedi sw.js)
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); promptInstall = e; if (stato) disegna(); });
 
   // Android: al primo tocco sulla pagina si apre da solo «Aggiungi alla schermata Home»
