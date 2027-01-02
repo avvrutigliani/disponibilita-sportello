@@ -24,6 +24,9 @@
   .org{margin:0;font-size:12px;color:#993C1D}
   .ciao{margin:0;font-size:20px;font-weight:600;color:var(--scuro)}
   .sotto{margin:10px 0 0;font-size:14px;color:#712B13}
+  .mese{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid var(--rosso);color:var(--rosso);font-size:24px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .mese svg{flex:none}
+  .mese small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#993C1D;text-align:center;margin-bottom:2px}
   .barra{height:8px;border-radius:4px;background:var(--rosa2);overflow:hidden;margin-top:8px}
   .barra i{display:block;height:100%;width:0;background:var(--corallo);transition:width .3s}
   .nota{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--grigio);margin:12px 16px}
@@ -259,23 +262,22 @@
     var logo = el('div', 'logo'); var img = el('img'); img.src = 'logo.png'; img.alt = ''; logo.appendChild(img);
     var tx = el('div');
     tx.appendChild(el('p', 'org', 'Sportello Medico Popolare · Molfetta'));
-    tx.appendChild(el('p', 'ciao', 'Ciao ' + nomeBello(s.io.nome) + '!'));
+    tx.appendChild(el('p', 'ciao', nomeBello(s.io.nome) + ' \u2013 ' + s.io.ruolo.toUpperCase()));
     top.appendChild(logo); top.appendChild(tx); h.appendChild(top);
     var mese = MESI[s.mese - 1]; mese = mese.charAt(0).toUpperCase() + mese.slice(1);
+    var bm = el('div', 'mese');
+    bm.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>';
+    var bt = el('div'); bt.appendChild(el('small', null, 'Mese di riferimento')); bt.appendChild(document.createTextNode(mese + ' ' + s.anno));
+    bm.appendChild(bt); h.appendChild(bm);
     var sotto = el('p', 'sotto');
-    sotto.appendChild(document.createTextNode(mese + ' ' + s.anno + ' · '));
-    sotto.appendChild(el('b', 'ruolo', s.io.ruolo.toUpperCase()));
-    sotto.appendChild(document.createTextNode(' · disponibile ' + fatti + (fatti === 1 ? ' giorno' : ' giorni') + ' su ' + s.giorni.length));
+    sotto.appendChild(document.createTextNode('Disponibilità: '));
+    sotto.appendChild(el('b', s.aperta ? 'st-aperte' : 'st-chiuse', s.aperta ? 'APERTE' : 'CHIUSE'));
+    sotto.appendChild(document.createTextNode(' \u2013 Enzo Rutigliani \u00a9'));
     h.appendChild(sotto);
     var b = el('div', 'barra'); var bi = el('i'); bi.style.width = Math.round(100 * fatti / s.giorni.length) + '%'; b.appendChild(bi); h.appendChild(b);
     app.appendChild(h);
     var rh = riquadroHome(); if (rh) app.appendChild(rh);
 
-    var riga = el('p', 'nota');
-    riga.appendChild(document.createTextNode('Disponibilità: '));
-    riga.appendChild(el('b', s.aperta ? 'st-aperte' : 'st-chiuse', s.aperta ? 'APERTE' : 'CHIUSE'));
-    riga.appendChild(document.createTextNode(' \u2013 Enzo Rutigliani \u00a9'));
-    app.appendChild(riga);
 
     if (!s.aperta) {
       var a = el('div', 'avviso'); a.innerHTML = ICONA_LUCCHETTO;
