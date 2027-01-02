@@ -250,7 +250,7 @@
   function disegna() {
     var s = stato;
     if (!s.giorni.length || !s.anno) {
-      messaggio('Ciao ' + nomeBello(s.io.nome) + '!', 'La raccolta delle disponibilità non è ancora aperta. Riprova più tardi.', '<img src="logo.png" width="56" height="56" alt="">');
+      messaggio(s.io.admin ? 'Amministratore' : 'Ciao ' + nomeBello(s.io.nome) + '!', 'La raccolta delle disponibilità non è ancora aperta. Riprova più tardi.', '<img src="logo.png" width="56" height="56" alt="">');
       return;
     }
     var mie = s.risposte[s.io.id] || {};
@@ -262,7 +262,8 @@
     var logo = el('div', 'logo'); var img = el('img'); img.src = 'logo.png'; img.alt = ''; logo.appendChild(img);
     var tx = el('div');
     tx.appendChild(el('p', 'org', 'Sportello Medico Popolare · Molfetta'));
-    tx.appendChild(el('p', 'ciao', nomeBello(s.io.nome) + ' \u2013 ' + s.io.ruolo.toUpperCase()));
+    var admin = !!s.io.admin;   // link dell'amministratore: sola lettura
+    tx.appendChild(el('p', 'ciao', admin ? 'Amministratore' : nomeBello(s.io.nome) + ' \u2013 ' + s.io.ruolo.toUpperCase()));
     top.appendChild(logo); top.appendChild(tx); h.appendChild(top);
     var mese = MESI[s.mese - 1]; mese = mese.charAt(0).toUpperCase() + mese.slice(1);
     var bm = el('div', 'mese');
@@ -274,7 +275,7 @@
     sotto.appendChild(el('b', s.aperta ? 'st-aperte' : 'st-chiuse', s.aperta ? 'APERTE' : 'CHIUSE'));
     sotto.appendChild(document.createTextNode(' \u2013 Enzo Rutigliani \u00a9'));
     h.appendChild(sotto);
-    var b = el('div', 'barra'); var bi = el('i'); bi.style.width = Math.round(100 * fatti / s.giorni.length) + '%'; b.appendChild(bi); h.appendChild(b);
+    if (!admin) { var b = el('div', 'barra'); var bi = el('i'); bi.style.width = Math.round(100 * fatti / s.giorni.length) + '%'; b.appendChild(bi); h.appendChild(b); }
     app.appendChild(h);
     var rh = riquadroHome(); if (rh) app.appendChild(rh);
 
@@ -306,7 +307,7 @@
         bt.addEventListener('click', function () { scegli(g, mio === o[0] ? '' : o[0]); });
         seg.appendChild(bt);
       });
-      corpo.appendChild(seg);
+      if (!admin) corpo.appendChild(seg);
       [['MEDICO', 'MEDICI', 'm', 'Manca un medico'], ['CIVICO', 'CIVICI', 'c', 'Manca un civico']].forEach(function (r) {
         corpo.appendChild(el('div', 'lab', r[1]));
         var chips = el('div', 'chips'), quanti = 0;
@@ -327,7 +328,7 @@
       card.appendChild(corpo);
       app.appendChild(card);
     });
-    app.appendChild(el('p', 'piede', 'Nomi tra parentesi = disponibili solo se necessario. Tocca di nuovo una scelta per annullarla.'));
+    app.appendChild(el('p', 'piede', 'Nomi tra parentesi = disponibili solo se necessario.' + (admin ? '' : ' Tocca di nuovo una scelta per annullarla.')));
   }
 
   // ---------- avvio e aggiornamento automatico ----------
